@@ -12,7 +12,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: windowScene)
         let scenario = ProcessInfo.processInfo.environment["CATINDER_SCENARIO"]
         let service = FixtureCatService(failFirst: scenario == "fail-first")
-        let favorites = FavoritesStore()
+        let favorites = CatinderApp.favorites
         let discovery = DiscoveryViewController(model: DiscoveryModel(service: service), favorites: favorites)
         let discoveryTab = UINavigationController(rootViewController: discovery)
         discoveryTab.tabBarItem = UITabBarItem(title: "Discovery", image: UIImage(systemName: "cat"), tag: 0)

@@ -13,3 +13,10 @@
 - A local Swift check verified duplicate saves, insertion order, removal, saving again, and the empty list. All Swift source and test files passed syntax parsing.
 - Added a unit test for the store and UI tests for navigation during loading and managing favorites across tabs.
 - At my request, Codex switched Favorites to a `UITableView` with reusable cells and updated the UI test to check the row count after saving and removing cats.
+
+## Milestone 3 — Persistence
+
+- Codex updated the shared favorites store to save the ordered array of full cat records in `UserDefaults`. Launching with `CATINDER_RESET=1` saves an empty list before Discovery opens.
+- Five separate local Swift processes checked saving, restoring full records in order, keeping a removal, resetting, and reopening after reset. All five checks passed.
+- Added store tests with isolated preferences and a UI test that terminates and relaunches the app between checks.
+- I reviewed and approved the changes for Milestone 3.

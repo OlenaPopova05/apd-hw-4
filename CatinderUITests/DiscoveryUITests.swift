@@ -55,6 +55,39 @@ final class DiscoveryUITests: XCTestCase {
         XCTAssertTrue(loading.waitForExistence(timeout: 5))
     }
 
+    func testFavoritesSurviveRelaunchUntilRemovedOrReset() {
+        let app = launch("success")
+        assertCat("milo", in: app)
+        app.buttons["cat.favorite"].tap()
+        app.buttons["cat.next"].tap()
+        assertCat("luna", in: app)
+        app.buttons["cat.favorite"].tap()
+
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "CATINDER_RESET")
+        app.launch()
+        app.buttons["nav.favorites"].tap()
+        let milo = app.staticTexts["favorite.milo"]
+        let luna = app.staticTexts["favorite.luna"]
+        XCTAssertTrue(milo.exists)
+        XCTAssertTrue(luna.exists)
+        XCTAssertLessThan(milo.frame.midY, luna.frame.midY)
+        app.buttons["favorite.remove.milo"].tap()
+
+        app.terminate()
+        app.launch()
+        app.buttons["nav.favorites"].tap()
+        XCTAssertTrue(luna.exists)
+        XCTAssertFalse(milo.exists)
+
+        app.terminate()
+        app.launchEnvironment["CATINDER_RESET"] = "1"
+        app.launch()
+        app.buttons["nav.favorites"].tap()
+        XCTAssertTrue(app.staticTexts["favorites.empty"].exists)
+        XCTAssertFalse(luna.exists)
+    }
+
     func testFavoritesOrderAfterRemovalAndSavingAgain() {
         let app = launch("success")
         let openFavorites = app.buttons["nav.favorites"]
