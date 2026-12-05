@@ -4,6 +4,7 @@ final class DiscoveryUITests: XCTestCase {
     private func launch(_ scenario: String) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["CATINDER_SCENARIO"] = scenario
+        app.launchEnvironment["CATINDER_RESET"] = "1"
         app.launch()
         return app
     }
@@ -42,5 +43,54 @@ final class DiscoveryUITests: XCTestCase {
         app.buttons["cat.retry"].tap()
         assertCat("milo", in: app)
         XCTAssertFalse(app.staticTexts["cat.error"].exists)
+    }
+
+    func testNavigationDuringLoading() {
+        let app = launch("loading")
+        let loading = app.activityIndicators["cat.loading"]
+        XCTAssertTrue(loading.waitForExistence(timeout: 5))
+        app.buttons["nav.favorites"].tap()
+        XCTAssertTrue(app.staticTexts["favorites.empty"].waitForExistence(timeout: 5))
+        app.buttons["nav.discovery"].tap()
+        XCTAssertTrue(loading.waitForExistence(timeout: 5))
+    }
+
+    func testFavoritesOrderAfterRemovalAndSavingAgain() {
+        let app = launch("success")
+        let openFavorites = app.buttons["nav.favorites"]
+        let openDiscovery = app.buttons["nav.discovery"]
+        let save = app.buttons["cat.favorite"]
+        let table = app.tables.firstMatch
+        let milo = table.staticTexts["favorite.milo"]
+        let luna = table.staticTexts["favorite.luna"]
+
+        assertCat("milo", in: app)
+        save.tap()
+        save.tap()
+        app.buttons["cat.next"].tap()
+        assertCat("luna", in: app)
+        save.tap()
+        openFavorites.tap()
+        XCTAssertEqual(table.cells.count, 2)
+        XCTAssertEqual(app.staticTexts.matching(identifier: "favorite.milo").count, 1)
+        XCTAssertEqual(milo.value as? String, "milo")
+        XCTAssertEqual(luna.value as? String, "luna")
+        XCTAssertLessThan(milo.frame.midY, luna.frame.midY)
+        app.buttons["favorite.remove.milo"].tap()
+        XCTAssertFalse(milo.exists)
+
+        openDiscovery.tap()
+        assertCat("luna", in: app)
+        for id in ["leo", "milo"] {
+            app.buttons["cat.next"].tap()
+            assertCat(id, in: app)
+        }
+        save.tap()
+        openFavorites.tap()
+        XCTAssertLessThan(luna.frame.midY, milo.frame.midY)
+        app.buttons["favorite.remove.luna"].tap()
+        app.buttons["favorite.remove.milo"].tap()
+        XCTAssertTrue(app.staticTexts["favorites.empty"].exists)
+        XCTAssertEqual(table.cells.count, 0)
     }
 }

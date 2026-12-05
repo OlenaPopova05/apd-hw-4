@@ -6,3 +6,10 @@
 - Codex added the UIKit Discovery screen, the request model, and tests for loading, cycling, retry, and overlapping requests. The screen uses one fixture service for the first load, Next, and Retry.
 - A local Swift check compiled the model with the supplied fixture and verified the loading state, duplicate request guard, first failure, successful retry, and Milo → Luna → Leo → Milo sequence. All app and test files passed Swift syntax parsing.
 - I reviewed and approved all the code for Milestone 1.
+
+## Milestone 2 — Favorites and navigation
+
+- Codex implemented the second milestone with two UIKit tabs and a shared in-memory favorites store. Returning to Discovery updates the save button and keeps the current request and cat.
+- A local Swift check verified duplicate saves, insertion order, removal, saving again, and the empty list. All Swift source and test files passed syntax parsing.
+- Added a unit test for the store and UI tests for navigation during loading and managing favorites across tabs.
+- At my request, Codex switched Favorites to a `UITableView` with reusable cells and updated the UI test to check the row count after saving and removing cats.

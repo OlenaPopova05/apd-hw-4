@@ -2,20 +2,23 @@ import UIKit
 
 final class DiscoveryViewController: UIViewController {
     private let model: DiscoveryModel
+    private let favorites: FavoritesStore
     private let imageView = UIImageView()
     private let nameLabel = UILabel()
     private let spinner = UIActivityIndicatorView(style: .large)
     private let errorLabel = UILabel()
     private let nextButton = UIButton(type: .system)
+    private let favoriteButton = UIButton(type: .system)
     private let retryButton = UIButton(type: .system)
 
-    init(model: DiscoveryModel) {
+    init(model: DiscoveryModel, favorites: FavoritesStore) {
         self.model = model
+        self.favorites = favorites
         super.init(nibName: nil, bundle: nil)
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("Use init(model:)") }
+    required init?(coder: NSCoder) { fatalError("Use init(model:favorites:)") }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -44,6 +47,9 @@ final class DiscoveryViewController: UIViewController {
         nextButton.configuration = .filled()
         nextButton.configuration?.title = "Next cat"
         nextButton.accessibilityIdentifier = "cat.next"
+        favoriteButton.configuration = .tinted()
+        favoriteButton.accessibilityIdentifier = "cat.favorite"
+        favoriteButton.addTarget(self, action: #selector(saveFavorite), for: .touchUpInside)
         retryButton.configuration = .filled()
         retryButton.configuration?.title = "Retry"
         retryButton.accessibilityIdentifier = "cat.retry"
@@ -51,7 +57,7 @@ final class DiscoveryViewController: UIViewController {
             button.addTarget(self, action: #selector(requestCat), for: .touchUpInside)
         }
 
-        let stack = UIStackView(arrangedSubviews: [spinner, imageView, nameLabel, errorLabel, nextButton, retryButton])
+        let stack = UIStackView(arrangedSubviews: [spinner, imageView, nameLabel, errorLabel, nextButton, favoriteButton, retryButton])
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 16
@@ -66,6 +72,17 @@ final class DiscoveryViewController: UIViewController {
         model.onStateChange = { [weak self] state in self?.render(state) }
         render(model.state)
         requestCat()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        render(model.state)
+    }
+
+    @objc private func saveFavorite() {
+        guard case let .loaded(cat) = model.state else { return }
+        favorites.add(cat)
+        render(model.state)
     }
 
     @objc private func requestCat() {
@@ -91,11 +108,16 @@ final class DiscoveryViewController: UIViewController {
             nameLabel.isHidden = false
             nextButton.isHidden = false
             nextButton.isEnabled = true
+            favoriteButton.configuration?.title = favorites.contains(id: cat.id) ? "Saved to favorites" : "Add to favorites"
+            favoriteButton.isHidden = false
+            favoriteButton.isEnabled = true
         } else {
             imageView.isHidden = true
             nameLabel.isHidden = true
             nextButton.isHidden = true
             nextButton.isEnabled = false
+            favoriteButton.isHidden = true
+            favoriteButton.isEnabled = false
         }
     }
 }
