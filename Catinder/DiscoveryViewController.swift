@@ -10,6 +10,8 @@ final class DiscoveryViewController: UIViewController {
     private let nextButton = UIButton(type: .system)
     private let favoriteButton = UIButton(type: .system)
     private let retryButton = UIButton(type: .system)
+    private let breedLabel = UILabel()
+    private var breedButtons: [BreedFilter: UIButton] = [:]
 
     init(model: DiscoveryModel, favorites: FavoritesStore) {
         self.model = model
@@ -57,7 +59,9 @@ final class DiscoveryViewController: UIViewController {
             button.addTarget(self, action: #selector(requestCat), for: .touchUpInside)
         }
 
-        let stack = UIStackView(arrangedSubviews: [spinner, imageView, nameLabel, errorLabel, nextButton, favoriteButton, retryButton])
+        let stack = UIStackView(arrangedSubviews: [
+            makeBreedPicker(), spinner, imageView, nameLabel, errorLabel, nextButton, favoriteButton, retryButton
+        ])
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 16
@@ -89,7 +93,34 @@ final class DiscoveryViewController: UIViewController {
         Task { await model.loadCat() }
     }
 
+    private func makeBreedPicker() -> UIStackView {
+        breedLabel.text = "Breed"
+        breedLabel.font = .preferredFont(forTextStyle: .subheadline)
+        breedLabel.accessibilityIdentifier = "breed.selection"
+        let picker = UIStackView(arrangedSubviews: [breedLabel])
+        picker.spacing = 6
+        picker.alignment = .center
+        for breed in BreedFilter.allCases {
+            let button = UIButton(type: .system)
+            button.accessibilityIdentifier = "breed.\(breed.rawValue)"
+            button.addAction(UIAction { [weak self] _ in
+                Task { await self?.model.loadCat(selecting: breed) }
+            }, for: .touchUpInside)
+            picker.addArrangedSubview(button)
+            breedButtons[breed] = button
+        }
+        return picker
+    }
+
     private func render(_ state: DiscoveryModel.State) {
+        breedLabel.accessibilityValue = model.selectedBreed.rawValue
+        for (breed, button) in breedButtons {
+            button.isSelected = breed == model.selectedBreed
+            var configuration: UIButton.Configuration = button.isSelected ? .filled() : .tinted()
+            configuration.title = breed.rawValue.capitalized
+            button.configuration = configuration
+            button.isEnabled = state != .loading
+        }
         if state == .loading {
             spinner.startAnimating()
         } else {

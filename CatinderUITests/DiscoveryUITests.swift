@@ -26,6 +26,56 @@ final class DiscoveryUITests: XCTestCase {
         }
     }
 
+    func testBreedFiltersKeepTheirSequenceAndFavorites() {
+        let app = launch("success")
+        let selection = app.staticTexts["breed.selection"]
+        assertCat("milo", in: app)
+        XCTAssertEqual(selection.value as? String, "all")
+
+        app.buttons["breed.tabby"].tap()
+        assertCat("milo", in: app)
+        XCTAssertEqual(selection.value as? String, "tabby")
+
+        app.buttons["breed.siamese"].tap()
+        assertCat("luna", in: app)
+        XCTAssertEqual(selection.value as? String, "siamese")
+        app.buttons["cat.next"].tap()
+        assertCat("luna", in: app)
+        app.buttons["cat.favorite"].tap()
+
+        app.buttons["breed.tabby"].tap()
+        assertCat("leo", in: app)
+        app.buttons["cat.next"].tap()
+        assertCat("milo", in: app)
+        app.buttons["breed.all"].tap()
+        assertCat("luna", in: app)
+        app.buttons["nav.favorites"].tap()
+        XCTAssertEqual(app.staticTexts["favorite.luna"].value as? String, "luna")
+        app.buttons["favorite.remove.luna"].tap()
+        XCTAssertTrue(app.staticTexts["favorites.empty"].exists)
+    }
+
+    func testBreedSurvivesRelaunchAndResetRestoresAll() {
+        let app = launch("success")
+        assertCat("milo", in: app)
+        app.buttons["breed.tabby"].tap()
+        assertCat("milo", in: app)
+
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "CATINDER_RESET")
+        app.launch()
+        assertCat("milo", in: app)
+        XCTAssertEqual(app.staticTexts["breed.selection"].value as? String, "tabby")
+        app.buttons["cat.next"].tap()
+        assertCat("leo", in: app)
+
+        app.terminate()
+        app.launchEnvironment["CATINDER_RESET"] = "1"
+        app.launch()
+        assertCat("milo", in: app)
+        XCTAssertEqual(app.staticTexts["breed.selection"].value as? String, "all")
+    }
+
     func testLoadingHidesCatAndActions() {
         let app = launch("loading")
         XCTAssertTrue(app.activityIndicators["cat.loading"].waitForExistence(timeout: 5))

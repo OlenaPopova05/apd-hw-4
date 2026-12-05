@@ -20,3 +20,14 @@
 - Five separate local Swift processes checked saving, restoring full records in order, keeping a removal, resetting, and reopening after reset. All five checks passed.
 - Added store tests with isolated preferences and a UI test that terminates and relaunches the app between checks.
 - I reviewed and approved the changes for Milestone 3.
+
+## Milestone 4 — Breed filters
+
+- Codex added All, Tabby, and Siamese to Discovery. Selection, Next, and Retry use the active breed on the same fixture service. The app saves the selected breed in `UserDefaults` and restores All on reset.
+- Four local Swift runs verified independent breed sequences, saving and removing a filtered favorite, retrying with a restored breed, starting a fresh sequence after relaunch, and resetting to All.
+- Added UI tests for the filter controls, accessibility values, favorites, and relaunch behavior, plus a model test for Retry.
+- I reviewed and approved the changes for Milestone 4.
+
+## Final verification
+
+I ran the full Catinder test suite in Xcode. All unit tests and UI tests passed with zero failures.

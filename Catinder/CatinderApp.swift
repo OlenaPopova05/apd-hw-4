@@ -8,7 +8,10 @@ final class CatinderApp: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        true
+        if ProcessInfo.processInfo.environment["CATINDER_RESET"] == "1" {
+            DiscoveryModel.resetBreed()
+        }
+        return true
     }
 
     func application(
